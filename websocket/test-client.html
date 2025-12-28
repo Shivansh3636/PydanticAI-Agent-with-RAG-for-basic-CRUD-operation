@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket MCP Client Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .connected { background-color: #d4edda; color: #155724; }
+        .disconnected { background-color: #f8d7da; color: #721c24; }
+        .log { background-color: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; height: 300px; overflow-y: auto; font-family: monospace; }
+        button { padding: 10px 15px; margin: 5px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        button:disabled { background-color: #6c757d; cursor: not-allowed; }
+        input[type="text"] { padding: 8px; margin: 5px; width: 300px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WebSocket MCP Client Test</h1>
+        
+        <div id="status" class="status disconnected">
+            Status: Disconnected
+        </div>
+        
+        <div>
+            <button id="connectBtn" onclick="connect()">Connect to WebSocket</button>
+            <button id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+            <button id="connectMcpBtn" onclick="connectToMcp()" disabled>Connect to MCP Server</button>
+            <button id="initBtn" onclick="initializeMcp()" disabled>Initialize MCP</button>
+        </div>
+        
+        <div>
+            <button onclick="ping()" disabled id="pingBtn">Send Ping</button>
+            <button onclick="listTools()" disabled id="listToolsBtn">List Tools</button>
+            <button onclick="getAllUsers()" disabled id="getUsersBtn">Get All Users</button>
+            <button onclick="createTestUser()" disabled id="createUserBtn">Create Test User</button>
+        </div>
+        
+        <div>
+            <input type="text" id="userInput" placeholder="Ask the AI assistant something..." />
+            <button onclick="askAI()" disabled id="askAIBtn">Ask AI (has async issues)</button>
+        </div>
+        
+        <div>
+            <input type="text" id="userName" placeholder="User name" />
+            <input type="text" id="userEmail" placeholder="User email" />
+            <input type="number" id="userAge" placeholder="Age (optional)" />
+            <button onclick="createCustomUser()" disabled id="createCustomBtn">Create Custom User</button>
+        </div>
+        
+        <h3>Connection Log:</h3>
+        <div id="log" class="log"></div>
+    </div>
+
+    <script>
+        let ws = null;
+        let connectionId = null;
+        let mcpConnected = false;
+
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function updateStatus(connected) {
+            const statusDiv = document.getElementById('status');
+            const connectBtn = document.getElementById('connectBtn');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+            const connectMcpBtn = document.getElementById('connectMcpBtn');
+            
+            if (connected) {
+                statusDiv.textContent = `Status: Connected (ID: ${connectionId})`;
+                statusDiv.className = 'status connected';
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                connectMcpBtn.disabled = false;
+            } else {
+                statusDiv.textContent = 'Status: Disconnected';
+                statusDiv.className = 'status disconnected';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                connectMcpBtn.disabled = true;
+                updateMcpButtons(false);
+            }
+        }
+
+        function updateMcpButtons(connected) {
+            mcpConnected = connected;
+            document.getElementById('initBtn').disabled = !connected;
+            document.getElementById('pingBtn').disabled = !connected;
+            document.getElementById('listToolsBtn').disabled = !connected;
+            document.getElementById('getUsersBtn').disabled = !connected;
+            document.getElementById('createUserBtn').disabled = !connected;
+            document.getElementById('createCustomBtn').disabled = !connected;
+            document.getElementById('askAIBtn').disabled = !connected;
+        }
+
+        function connect() {
+            log('Connecting to WebSocket server...');
+            ws = new WebSocket('ws://localhost:8080');
+
+            ws.onopen = function() {
+                log('✅ Connected to WebSocket server');
+            };
+
+            ws.onmessage = function(event) {
+                try {
+                    const message = JSON.parse(event.data);
+                    handleMessage(message);
+                } catch (error) {
+                    log('❌ Error parsing message: ' + error.message);
+                }
+            };
+
+            ws.onclose = function() {
+                log('🔌 WebSocket connection closed');
+                updateStatus(false);
+                ws = null;
+                connectionId = null;
+            };
+
+            ws.onerror = function(error) {
+                log('❌ WebSocket error: ' + error.message);
+            };
+        }
+
+        function disconnect() {
+            if (ws) {
+                ws.close();
+            }
+        }
+
+        function handleMessage(message) {
+            log(`📨 Received: ${message.type}`);
+            
+            switch (message.type) {
+                case 'connection':
+                    connectionId = message.connectionId;
+                    updateStatus(true);
+                    log(`🆔 Connection ID: ${connectionId}`);
+                    break;
+                    
+                case 'mcp_connected':
+                    log('🔗 MCP server connected successfully');
+                    updateMcpButtons(true);
+                    log('⏳ Auto-initializing MCP server in 1 second...');
+                    break;
+                    
+                case 'mcp_response':
+                    const response = message.payload;
+                    if (response.result && response.result.protocolVersion) {
+                        log('✅ MCP server initialized successfully!');
+                        log('📋 Server: ' + response.result.serverInfo?.name || 'Unknown');
+                        log('🔧 Protocol: ' + response.result.protocolVersion);
+                    } else {
+                        log('📋 MCP Response: ' + JSON.stringify(response, null, 2));
+                    }
+                    break;
+                    
+                case 'mcp_error':
+                    log('⚠️ MCP Error: ' + message.payload.error);
+                    break;
+                    
+                case 'error':
+                    log('❌ Server Error: ' + message.message);
+                    break;
+                    
+                case 'pong':
+                    log('🏓 Pong received');
+                    break;
+                    
+                default:
+                    log('📄 Unknown message: ' + JSON.stringify(message));
+            }
+        }
+
+        function send(message) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify(message));
+                log(`📤 Sent: ${message.type}`);
+            } else {
+                log('❌ WebSocket not connected');
+            }
+        }
+
+        function connectToMcp() {
+            send({
+                type: 'mcp_connect',
+                payload: {
+                    serverPath: '../new folder/server.py'
+                }
+            });
+            
+            // Auto-initialize after connecting
+            setTimeout(() => {
+                if (mcpConnected) {
+                    initializeMcp();
+                }
+            }, 1000);
+        }
+
+        function initializeMcp() {
+            log('🔧 Initializing MCP server...');
+            send({
+                type: 'mcp_request',
+                payload: {
+                    jsonrpc: '2.0',
+                    id: Date.now(),
+                    method: 'initialize',
+                    params: {
+                        protocolVersion: '2024-11-05',
+                        capabilities: {
+                            roots: {
+                                listChanged: true
+                            },
+                            sampling: {}
+                        },
+                        clientInfo: {
+                            name: 'websocket-mcp-client',
+                            version: '1.0.0'
+                        }
+                    }
+                }
+            });
+        }
+
+        function ping() {
+            send({ type: 'ping' });
+        }
+
+        function listTools() {
+            send({
+                type: 'mcp_request',
+                payload: {
+                    jsonrpc: '2.0',
+                    id: Date.now(),
+                    method: 'tools/list',
+                    params: {}
+                }
+            });
+        }
+
+        function getAllUsers() {
+            send({
+                type: 'mcp_request',
+                payload: {
+                    jsonrpc: '2.0',
+                    id: Date.now(),
+                    method: 'tools/call',
+                    params: {
+                        name: 'get_all_users',
+                        arguments: {}
+                    }
+                }
+            });
+        }
+
+        function createTestUser() {
+            send({
+                type: 'mcp_request',
+                payload: {
+                    jsonrpc: '2.0',
+                    id: Date.now(),
+                    method: 'tools/call',
+                    params: {
+                        name: 'create_user',
+                        arguments: {
+                            name: 'Test User ' + Date.now(),
+                            email: 'test' + Date.now() + '@example.com',
+                            age: 25
+                        }
+                    }
+                }
+            });
+        }
+
+        function createCustomUser() {
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('userEmail').value.trim();
+            const age = document.getElementById('userAge').value;
+            
+            if (!name || !email) {
+                log('❌ Please enter both name and email');
+                return;
+            }
+            
+            const args = { name, email };
+            if (age) {
+                args.age = parseInt(age);
+            }
+            
+            send({
+                type: 'mcp_request',
+                payload: {
+                    jsonrpc: '2.0',
+                    id: Date.now(),
+                    method: 'tools/call',
+                    params: {
+                        name: 'create_user',
+                        arguments: args
+                    }
+                }
+            });
+            
+            // Clear inputs
+            document.getElementById('userName').value = '';
+            document.getElementById('userEmail').value = '';
+            document.getElementById('userAge').value = '';
+        }
+
+        function testAI() {
+            send({
+                type: 'mcp_request',
+                payload: {
+                    jsonrpc: '2.0',
+                    id: Date.now(),
+                    method: 'tools/call',
+                    params: {
+                        name: 'ai_user_assistant',
+                        arguments: {
+                            prompt: 'Show me all users in the database'
+                        }
+                    }
+                }
+            });
+        }
+
+        function askAI() {
+            const input = document.getElementById('userInput');
+            const prompt = input.value.trim();
+            
+            if (!prompt) {
+                log('❌ Please enter a question for the AI');
+                return;
+            }
+            
+            send({
+                type: 'mcp_request',
+                payload: {
+                    jsonrpc: '2.0',
+                    id: Date.now(),
+                    method: 'tools/call',
+                    params: {
+                        name: 'ai_user_assistant',
+                        arguments: {
+                            prompt: prompt
+                        }
+                    }
+                }
+            });
+            
+            input.value = '';
+        }
+
+        // Allow Enter key to ask AI
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askAI();
+            }
+        });
+    </script>
+</body>
+</html>

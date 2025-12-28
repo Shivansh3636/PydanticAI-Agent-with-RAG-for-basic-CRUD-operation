@@ -1,0 +1,63 @@
+USER INFORMATION DATABASE
+
+==============================
+User 1: David Martinez
+==============================
+Name: David Martinez
+Email: david.martinez@techcorp.com
+Age: 32
+Occupation: Senior Software Engineer
+Location: San Francisco, CA
+Skills: Python, JavaScript, React, Node.js, Docker, Kubernetes
+Experience: 8 years in software development
+Education: BS in Computer Science from Stanford University
+Interests: Machine Learning, Cloud Computing, Open Source
+Bio: David is a passionate software engineer with extensive experience in full-stack development. He specializes in building scalable web applications and has contributed to several open-source projects. David is particularly interested in AI/ML integration and cloud-native architectures.
+
+Contact Information:
+- Phone: +1 (555) 123-4567
+- LinkedIn: linkedin.com/in/davidmartinez
+- GitHub: github.com/dmartinez
+
+Projects:
+1. Cloud Migration Platform - Led the migration of legacy systems to AWS
+2. Real-time Analytics Dashboard - Built using React and WebSockets
+3. ML Model Deployment Pipeline - Automated deployment using Kubernetes
+
+==============================
+User 2: Sarah Chen
+==============================
+Name: Sarah Chen
+Email: sarah.chen@innovate.io
+Age: 28
+Occupation: Data Scientist
+Location: New York, NY
+Skills: Python, R, TensorFlow, PyTorch, SQL, Tableau, Statistical Analysis
+Experience: 5 years in data science and analytics
+Education: MS in Data Science from MIT, BS in Mathematics from UC Berkeley
+Interests: Deep Learning, Natural Language Processing, Data Visualization
+Bio: Sarah is a talented data scientist with a strong background in mathematics and statistics. She has worked on various ML projects ranging from recommendation systems to predictive analytics. Sarah is passionate about using data to solve real-world problems and has published several papers on NLP techniques.
+
+Contact Information:
+- Phone: +1 (555) 987-6543
+- LinkedIn: linkedin.com/in/sarahchen
+- GitHub: github.com/schen
+
+Projects:
+1. Customer Churn Prediction Model - Achieved 92% accuracy using ensemble methods
+2. NLP Chatbot - Built using transformer models and fine-tuned GPT
+3. Sales Forecasting System - Time series analysis for retail predictions
+
+==============================
+Additional Information
+==============================
+
+Team Collaboration:
+David and Sarah frequently collaborate on projects that require both software engineering and data science expertise. They recently worked together on an AI-powered recommendation engine that combines David's backend architecture skills with Sarah's ML modeling capabilities.
+
+Company Culture:
+Both David and Sarah value innovation, continuous learning, and work-life balance. They are active participants in tech meetups and conferences.
+
+Future Goals:
+- David aims to transition into an AI/ML engineering role
+- Sarah is interested in moving into a lead data scientist position

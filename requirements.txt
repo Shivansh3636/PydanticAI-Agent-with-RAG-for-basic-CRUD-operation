@@ -1,0 +1,49 @@
+# Combined Requirements for PydanticAI Agent with RAG
+# Install with: pip install -r requirements.txt
+
+# ============================================
+# MCP Server Dependencies (mcp_server/)
+# ============================================
+fastmcp
+pymongo==4.6.0
+python-dotenv==1.0.0
+pydantic>=2.0.0
+openai>=1.0.0
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+
+# ============================================
+# WebSocket Server Dependencies (websocket/)
+# ============================================
+# FastAPI and Core
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+jinja2==3.1.2
+httpx
+
+# Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# AI/ML
+openai==1.3.0
+
+# LlamaIndex for RAG
+llama-index
+llama-index-core
+llama-index-embeddings-openai
+llama-index-llms-openai
+
+# ============================================
+# Shared Dependencies
+# ============================================
+python-dotenv
+pydantic>=2.0.0
+
+# ============================================
+# Notes:
+# - Some packages appear in both sections with different version constraints
+# - The more recent/specific version is used when conflicts occur
+# - Node.js dependencies for websocket server are in websocket/package.json
+# ============================================
